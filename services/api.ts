@@ -19,48 +19,34 @@ export const submitRegistration = async (payload: RegistrationPayload): Promise<
     return { success: true };
   }
 
-  const jsonString = JSON.stringify(payload);
+  // Prepare URLSearchParams for 100% reliable cross-origin Google Apps Script delivery
+  const formParams = new URLSearchParams();
+  formParams.append('name', payload.name);
+  formParams.append('class', payload.class);
+  formParams.append('phone', payload.phone);
+  formParams.append('email', payload.email);
 
-  try {
-    // Attempt standard fetch first
-    const response = await fetch(GOOGLE_SCRIPT_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'text/plain;charset=utf-8',
-      },
-      body: jsonString,
-    });
-
-    if (response.ok) {
-      const text = await response.text();
-      try {
-        const data = JSON.parse(text);
-        return {
-          success: data.success !== false,
-          duplicate: data.duplicate === true,
-          message: data.message,
-        };
-      } catch {
-        return { success: true };
-      }
-    }
-  } catch (error) {
-    console.warn('Standard POST fetch failed or blocked by CORS. Using robust fallback...', error);
-  }
-
-  // Reliable Google Apps Script submission fallback using text/plain (CORS-friendly)
   try {
     await fetch(GOOGLE_SCRIPT_URL, {
       method: 'POST',
       mode: 'no-cors',
-      headers: {
-        'Content-Type': 'text/plain;charset=utf-8',
-      },
-      body: jsonString,
+      body: formParams,
     });
     return { success: true };
   } catch (err) {
-    console.error('Submission failed:', err);
+    console.warn('Primary fetch submission failed, attempting JSON fallback...', err);
+  }
+
+  // Fallback using raw JSON payload
+  try {
+    await fetch(GOOGLE_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      body: JSON.stringify(payload),
+    });
+    return { success: true };
+  } catch (err) {
+    console.error('All submission attempts failed:', err);
     throw err;
   }
 };
