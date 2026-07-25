@@ -1,4 +1,4 @@
-export const GOOGLE_SCRIPT_URL = "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL";
+export const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw6IvZQdBPxqwS7MDP_Es0j8jvDRXHSwWnEH9Q6iZ6wr8HXPVwESDJYhNmLp5ATesNA5A/exec";
 
 export interface RegistrationPayload {
   name: string;
@@ -14,12 +14,6 @@ export interface ApiResponse {
 }
 
 export const submitRegistration = async (payload: RegistrationPayload): Promise<ApiResponse> => {
-  // If placeholder URL is active, simulate realistic success
-  if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes("YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL")) {
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    return { success: true };
-  }
-
   try {
     const response = await fetch(GOOGLE_SCRIPT_URL, {
       method: 'POST',
@@ -52,7 +46,7 @@ export const submitRegistration = async (payload: RegistrationPayload): Promise<
       method: 'POST',
       mode: 'no-cors',
       headers: {
-        'Content-Type': 'application/json',
+        'Content-Type': 'text/plain;charset=utf-8',
       },
       body: JSON.stringify(payload),
     });
